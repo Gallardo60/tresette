@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tresette</title>
+<style>
+:root{--felt:#1f5a3a;--ink:#1d1a16;--gold:#e6b422;--btn:#7a1f1f;--txt:#f6f1e1;--panel:rgba(0,0,0,.35);--cw:clamp(58px,15vw,84px);--sw:clamp(54px,14vw,74px);color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--felt:#14402a;--panel:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--felt:#14402a;--panel:rgba(0,0,0,.5)}
+html,body{margin:0;min-height:100%;background:var(--felt);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:980px;margin:0 auto;padding:10px 10px 24px;display:flex;flex-direction:column;gap:10px}
+#info{font-size:20px;font-weight:700;text-align:center;min-height:52px;padding:8px;background:var(--panel);border-radius:12px}
+#tav{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 8px;align-items:center;justify-items:center;padding:6px 0}
+#k2{grid-column:2;grid-row:1}#k0{grid-column:2;grid-row:2}
+#k3{grid-column:1;grid-row:1/3}#k1{grid-column:3;grid-row:1/3}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 6px;border-radius:12px;text-align:center}
+.nm{font-size:15px;font-weight:700;line-height:1.2;padding:2px 8px;border-radius:8px}
+.slot.turn .nm{background:var(--gold);color:#222}
+.slot.win{background:rgba(230,180,34,.35)}
+.cs{width:var(--sw);aspect-ratio:13/20;border:2px dashed rgba(255,255,255,.3);border-radius:9px;box-sizing:border-box}
+.cs.has{border:0}
+.cs .card{width:100%}
+.card{width:var(--cw);aspect-ratio:13/20;border-radius:10%/6.5%;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.5);user-select:none;line-height:0;background:#fff}
+.card img{width:100%;height:100%;display:block;border-radius:10%/6.5%;pointer-events:none}
+.mini{--cw:54px}.mc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;cursor:pointer;line-height:1.1}
+#mano{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ok{cursor:pointer;outline:4px solid var(--gold);transform:translateY(-6px)}
+.no{opacity:.5}.sel{outline:4px solid #fff;transform:translateY(-10px)}
+#az{background:var(--panel);border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+#az:empty{display:none}
+.opz{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:200px;text-align:center;font-size:15px}
+.btn{min-height:54px;min-width:150px;padding:0 20px;font-size:20px;font-weight:700;border:0;border-radius:12px;background:var(--btn);color:#fff;cursor:pointer}
+.btn.alt{background:#44505a}.btn:disabled{opacity:.4}
+#grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+#fine{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}
+#fine .box{background:#fffaf0;color:var(--ink);border-radius:16px;padding:22px;max-width:480px;width:100%;text-align:center;font-size:20px;line-height:1.4;display:flex;flex-direction:column;gap:14px}
+#fine h2{margin:0;font-size:28px}
+#inizio,#posto{display:flex;flex-direction:column;gap:14px;align-items:center;padding:24px 0;text-align:center}
+#posto{display:none}
+h1{margin:0;font-size:32px}h2{margin:0}
+#pg{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:8px;align-items:center;justify-items:center;width:100%;max-width:520px}
+#pg .btn{min-width:0;width:100%;font-size:17px;padding:8px;line-height:1.2}
+#pg small{font-weight:400;font-size:14px}
+.tv{grid-column:2;grid-row:2;background:#2d7a4f;border:4px solid #7a4a1d;border-radius:50%;width:100%;aspect-ratio:1.5;display:flex;align-items:center;justify-content:center;font-weight:700}
+@media (max-width:600px){#info{font-size:18px}.nm{font-size:14px}}
+:root{--wa:#b07a45;--wb:#86562c;--cloth:#27744b;--cloth2:#17492e;--plaq1:#4a2e17;--plaq2:#33200f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wa:#7d5231;--wb:#563819;--cloth:#1f5c3b;--cloth2:#11361f}}
+:root[data-theme="dark"]{--wa:#7d5231;--wb:#563819;--cloth:#1f5c3b;--cloth2:#11361f}
+body{background-color:var(--wb);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.16' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .13 0 0 0 0 .05 1.6 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E"),linear-gradient(90deg,var(--wa),var(--wb) 50%,var(--wa));background-attachment:fixed}
+#info{background:linear-gradient(var(--plaq1),var(--plaq2));color:#f6e9c8;border:2px solid #8a5d33;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+#tavolo{position:relative;border-radius:30px;padding:14px 8px 16px;display:flex;flex-direction:column;gap:10px;background-color:var(--cloth);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .35 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.12),rgba(0,0,0,.35) 100%);box-shadow:inset 0 0 50px rgba(0,0,0,.55),0 0 0 7px #8d5e33,0 0 0 13px #4f3118,0 16px 30px rgba(0,0,0,.55)}
+#az{background:rgba(0,0,0,.32)}
+#inizio,#posto{background:rgba(35,20,8,.62);border-radius:18px;padding:24px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cs{border-color:rgba(255,255,255,.4)}
+.card{box-shadow:0 3px 7px rgba(0,0,0,.6)}
+#tm{display:none;height:10px;background:rgba(0,0,0,.4);border-radius:6px;overflow:hidden}
+#tm div{height:100%;width:100%;background:var(--gold);transition:width .25s linear}
+#imp{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px}
+#imp .riga{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:700}
+#imp .btn{min-width:60px;font-size:28px}
+#aperto{margin-top:10px;font-size:18px;line-height:1.9}
+.rec{font-size:13px;line-height:1.1;opacity:.92}
+
+#home,#lobby{display:flex;flex-direction:column;gap:14px;align-items:center;padding:24px 16px;text-align:center;background:rgba(35,20,8,.62);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#lobby{display:none}
+input{font-size:22px;padding:12px;border-radius:10px;border:2px solid #8a5d33;width:min(320px,90%);text-align:center;box-sizing:border-box}
+#conn{position:fixed;top:0;left:0;right:0;background:#b3261e;color:#fff;text-align:center;padding:8px;font-weight:700;z-index:9;display:none}
+.cella{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.pic{font-size:14px;min-height:36px;padding:2px 10px;border:0;border-radius:8px;background:#44505a;color:#fff;cursor:pointer}
+#errore{color:#ffb4a9;font-weight:700;min-height:24px}
+.riga{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:700;flex-wrap:wrap;justify-content:center}
+.sel2{background:#2d7a4f}
+#lk{font-size:16px;width:min(420px,92%)}
+.gr{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style></head>
+<body><div id="conn">Sto collegando il gioco… un attimo di pazienza</div>
+<div id="app">
+<div id="home"><h1>Tresette</h1>
+<div>Come ti chiami?<br><input id="nome" maxlength="14" autocomplete="given-name"></div>
+<div id="invito" style="display:none"><p>Sei invitato al tavolo <b id="cod"></b></p><button class="btn" id="entra">Entra nel tavolo</button></div>
+<div id="scelte"><button class="btn" id="mCrea">Crea un nuovo tavolo</button> <button class="btn alt" id="mCodice">Ho un codice</button></div>
+<div id="creaBox" style="display:none"><b>Che gioco volete fare?</b>
+<div class="gr"><button class="btn sel2" id="gT">Tresette a coppie</button><button class="btn alt" id="gR">Traversone</button></div>
+<p><b>Tempo per scegliere come giocare</b></p>
+<div class="riga"><button class="btn alt" id="meno" style="min-width:60px;font-size:28px">−</button><span id="ts">10 secondi</span><button class="btn alt" id="piu" style="min-width:60px;font-size:28px">+</button></div>
+<p style="font-size:15px">Vale per tutte le partite, finché il tavolo non viene chiuso.</p><button class="btn" id="crea">Crea il tavolo</button></div>
+<div id="codBox" style="display:none">Scrivi il codice del tavolo (4 lettere):<br><input id="codIn" maxlength="4" style="text-transform:uppercase;letter-spacing:6px"><br><br><button class="btn" id="entraCod">Entra</button></div>
+<div id="errore"></div></div>
+<div id="lobby"><h2>Tavolo <span id="lc"></span></h2>
+<div><b>Invita gli amici</b><br><input id="lk" readonly><div class="gr" style="margin-top:8px"><button class="btn alt" id="copia" style="min-width:0">Copia il link</button><button class="btn alt" id="wa" style="min-width:0">WhatsApp</button><button class="btn alt" id="ml" style="min-width:0">Email</button></div><div id="msg" style="min-height:22px;margin-top:6px"></div></div>
+<div id="lnfo"></div><div>Tocca un posto per sederti.<br>Il mazziere dà le carte e chi è alla sua destra gioca per primo.</div>
+<div id="pg"></div><div id="pres"></div>
+<button class="btn" id="via">Inizia la partita</button><div id="viaH" style="font-size:15px"></div>
+<div id="adm" class="gr"></div></div>
+<div id="gioco" style="display:none">
+<div id="info"></div><div id="tm"><div></div></div>
+<div id="tavolo"><div id="tav"><div class="slot" id="k2"><div class="nm"></div><div class="rec"></div><div class="cs"></div></div><div class="slot" id="k3"><div class="nm"></div><div class="rec"></div><div class="cs"></div></div><div class="slot" id="k1"><div class="nm"></div><div class="rec"></div><div class="cs"></div></div><div class="slot" id="k0"><div class="nm"></div><div class="rec"></div><div class="cs"></div></div></div>
+<div id="az"></div><div id="mano"></div></div></div></div>
+<div id="fine"><div class="box" id="fbox"></div></div>
+<script src="carte.js"></script>
+<script>
+const M=(function(){const module={exports:{}};
+'use strict';
+// Motore delle regole: tresette (a chiamata / sola / solissima) e traversone.
+// Giocatori numerati 0-3 nel senso di gioco (antiorario): chi è "a destra del mazziere" è (mazziere+1)%4.
+
+const SEMI = ['denari', 'coppe', 'spade', 'bastoni'];
+// Forza delle carte: 3 (la più alta), 2, asso, re(10), cavallo(9), fante(8), 7, 6, 5, 4
+const FORZA = { 3: 10, 2: 9, 1: 8, 10: 7, 9: 6, 8: 5, 7: 4, 6: 3, 5: 2, 4: 1 };
+// Regola da confermare: nel traversone, alla prima presa, quali carte non si possono scartare ('seme' = tutti i bastoni, 'asso' = solo l'asso di bastoni)
+const REGOLE = { scartoBastoniPrimaPresa: 'seme', figureVittoria: 18, ultimaPresa: 3, limiteTraversone: 51 };
+
+const uguali = (a, b) => a.s === b.s && a.n === b.n;
+const dopo = (p) => (p + 1) % 4;
+// "Figure" del tresette = terzi di punto: asso 3, tre/due/re/cavallo/fante 1, le altre 0
+const figure = (c) => (c.n === 1 ? 3 : [2, 3, 8, 9, 10].includes(c.n) ? 1 : 0);
+const figureTraversone = (c) => (c.s === 'bastoni' && c.n === 1 ? 33 : figure(c)); // asso di bastoni = 11 punti
+const somma = (carte, f) => carte.reduce((s, c) => s + f(c), 0);
+
+function creaMazzo() {
+  const m = [];
+  for (const s of SEMI) for (let n = 1; n <= 10; n++) m.push({ s, n });
+  return m;
+}
+function mescola(mazzo, rng = Math.random) {
+  const a = [...mazzo];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function nuovaMano({ gioco = 'tresette', mazziere = 0, rng = Math.random } = {}) {
+  const m = mescola(creaMazzo(), rng);
+  const primo = dopo(mazziere);
+  return {
+    gioco, mazziere, primoDiMano: primo, turno: primo,
+    mani: [0, 1, 2, 3].map((i) => m.slice(i * 10, i * 10 + 10)),
+    presa: [], prese: [[], [], [], []], numPresa: 0, ultimaPresa: null,
+    fase: gioco === 'tresette' ? 'scelta' : 'gioco',
+    dichiarazioni: {}, modalita: null, solista: null, chiamante: null, compagno: null, risultato: null,
+  };
+}
+
+// --- Scelta della modalità (solo tresette) ---
+// Tutti e 4 scelgono insieme entro il tempo del timer, una sola volta ciascuno. Solissima batte sola;
+// a parità vale l'ordine del tavolo partendo da destra del mazziere. Se il tempo scade e qualcuno
+// non ha scelto, la partita diventa a chiamata.
+function dichiara(st, g, scelta) {
+  if (st.fase !== 'scelta') throw new Error('Scelta non consentita ora');
+  if (!['chiamata', 'sola', 'solissima'].includes(scelta)) throw new Error('Scelta non valida');
+  if (st.dichiarazioni[g] !== undefined) throw new Error('Questo giocatore ha già scelto');
+  st.dichiarazioni[g] = scelta;
+  if (Object.keys(st.dichiarazioni).length === 4) risolviScelta(st, false);
+  return st;
+}
+function scadenzaScelta(st) {
+  if (st.fase !== 'scelta') return st;
+  st.scaduto = true; risolviScelta(st, true);
+  return st;
+}
+function risolviScelta(st, forzaChiamata) {
+  const ordine = [0, 1, 2, 3].map((i) => (st.primoDiMano + i) % 4);
+  const sol = forzaChiamata ? undefined : ordine.find((p) => st.dichiarazioni[p] === 'solissima');
+  const sola = forzaChiamata ? undefined : ordine.find((p) => st.dichiarazioni[p] === 'sola');
+  if (sol !== undefined) { st.modalita = 'solissima'; st.solista = sol; st.turno = sol; st.fase = 'gioco'; }
+  else if (sola !== undefined) { st.modalita = 'sola'; st.solista = sola; st.fase = 'scambio'; st.turno = sola; }
+  else { st.modalita = 'chiamata'; st.chiamante = st.primoDiMano; st.turno = st.primoDiMano; st.fase = 'chiamata'; }
+}
+
+// Sola: scambio facoltativo (passare null per rinunciare)
+function scambia(st, g, scambio) {
+  if (st.fase !== 'scambio' || g !== st.solista) throw new Error('Scambio non consentito');
+  if (scambio) {
+    const { con, cartaAltrui, cartaMia } = scambio;
+    const i = con === g ? -1 : st.mani[con].findIndex((c) => uguali(c, cartaAltrui));
+    const j = st.mani[g].findIndex((c) => uguali(c, cartaMia));
+    if (i < 0 || j < 0) throw new Error('Scambio non valido');
+    [st.mani[con][i], st.mani[g][j]] = [st.mani[g][j], st.mani[con][i]];
+  }
+  st.fase = 'gioco'; st.turno = st.primoDiMano; // nella sola inizia sempre chi è a destra del mazziere
+  return st;
+}
+
+// A chiamata: si chiama un tre che non si ha in mano; se si hanno tutti e quattro i tre, un due;
+// se si hanno anche tutti i due, una carta qualsiasi che non si ha.
+function carteChiamabili(st) {
+  const mano = st.mani[st.chiamante];
+  const mancanti = (n) => SEMI.map((s) => ({ s, n })).filter((c) => !mano.some((x) => uguali(x, c)));
+  for (const n of [3, 2]) { const l = mancanti(n); if (l.length) return l; }
+  return creaMazzo().filter((c) => !mano.some((x) => uguali(x, c)));
+}
+function chiama(st, g, carta) {
+  if (st.fase !== 'chiamata' || g !== st.chiamante) throw new Error('Chiamata non consentita');
+  if (!carteChiamabili(st).some((c) => uguali(c, carta))) throw new Error('Carta non chiamabile');
+  st.compagno = st.mani.findIndex((m) => m.some((c) => uguali(c, carta)));
+  st.cartaChiamata = carta; st.fase = 'gioco'; st.turno = st.primoDiMano;
+  return st;
+}
+
+// Squadra 0 = chi gioca la modalità (chiamante+compagno, o il solista); squadra 1 = gli altri
+function squadra(st, g) {
+  if (st.modalita === 'chiamata') return g === st.chiamante || g === st.compagno ? 0 : 1;
+  return g === st.solista ? 0 : 1;
+}
+
+// --- Gioco ---
+function carteGiocabili(st, g) {
+  const mano = st.mani[g];
+  const prima = st.gioco === 'traversone' && st.numPresa === 0;
+  const vietataInScarto = (c) => (REGOLE.scartoBastoniPrimaPresa === 'asso' ? c.s === 'bastoni' && c.n === 1 : c.s === 'bastoni');
+  const scegli = (lista) => (lista.length ? lista : mano);
+  if (st.presa.length === 0) return prima ? scegli(mano.filter((c) => c.s !== 'bastoni')) : mano;
+  const stesso = mano.filter((c) => c.s === st.presa[0].carta.s);
+  if (stesso.length) return stesso;
+  return prima ? scegli(mano.filter((c) => !vietataInScarto(c))) : mano;
+}
+
+function gioca(st, g, carta) {
+  if (st.fase !== 'gioco' || g !== st.turno) throw new Error('Non è il turno di questo giocatore');
+  const ok = carteGiocabili(st, g).find((c) => uguali(c, carta));
+  if (!ok) throw new Error('Carta non giocabile');
+  st.mani[g] = st.mani[g].filter((c) => !uguali(c, ok));
+  st.presa.push({ giocatore: g, carta: ok });
+  if (st.presa.length < 4) { st.turno = dopo(g); return st; }
+  const seme = st.presa[0].carta.s;
+  const vinc = st.presa.filter((p) => p.carta.s === seme).reduce((a, b) => (FORZA[b.carta.n] > FORZA[a.carta.n] ? b : a)).giocatore;
+  st.prese[vinc].push(...st.presa.map((p) => p.carta));
+  st.ultimaPresa = { vincitore: vinc, carte: st.presa };
+  st.presa = []; st.numPresa++; st.turno = vinc;
+  if (st.numPresa === 10) { st.fase = 'fine'; st.risultato = st.gioco === 'tresette' ? risultatoTresette(st) : puntiTraversone(st); }
+  return st;
+}
+
+// --- Punteggi ---
+function risultatoTresette(st) {
+  const f = [0, 0];
+  for (let p = 0; p < 4; p++) f[squadra(st, p)] += somma(st.prese[p], figure);
+  f[squadra(st, st.ultimaPresa.vincitore)] += REGOLE.ultimaPresa;
+  const carte = [0, 0]; // cappotto = una squadra ha preso tutte le 40 carte, cioè tutte le prese
+  for (let p = 0; p < 4; p++) carte[squadra(st, p)] += st.prese[p].length;
+  return { figure: f, vincitrice: f[0] >= REGOLE.figureVittoria ? 0 : 1, cappotto: carte[0] === 40 ? 0 : carte[1] === 40 ? 1 : -1 }; // 35 figure in totale: una sola squadra può arrivare a 18
+}
+
+// Punteggio dei giocatori a fine mano (tresette): variazione per ognuno dei 4 giocatori.
+// Sola/solissima: chi la gioca vince +6 (gli altri tre -2) oppure perde -6 (gli altri tre +2).
+// A chiamata: +1 a ogni componente della squadra vincente e -1 agli altri; con il cappotto +2 e -2.
+function punteggioTresette(st) {
+  const r = st.risultato, w = r.vincitrice;
+  if (st.modalita === 'sola' || st.modalita === 'solissima') {
+    const vince = w === 0;
+    return [0, 1, 2, 3].map((p) => (p === st.solista ? (vince ? 6 : -6) : (vince ? -2 : 2)));
+  }
+  const v = r.cappotto >= 0 ? 2 : 1;
+  return [0, 1, 2, 3].map((p) => (squadra(st, p) === w ? v : -v));
+}
+
+// Punti della mano (totale 21). Frazioni scartate; chi fa l'ultima presa prende il resto fino a 21.
+function puntiTraversone(st) {
+  const ult = st.ultimaPresa.vincitore;
+  const punti = st.prese.map((c) => Math.floor(somma(c, figureTraversone) / 3));
+  punti[ult] = 0;
+  punti[ult] = 21 - punti.reduce((a, b) => a + b, 0);
+  return { punti, cappotto: punti.indexOf(21) }; // cappotto = indice del giocatore, oppure -1
+}
+
+// Aggiorna i totali. Cappotto: chi lo fa sceglie 'sottrai' (se ha almeno 21 punti) oppure 'aggiungi' agli altri.
+function applicaTraversone(totali, punti, cappotto = -1, scelta = 'aggiungi') {
+  const n = [...totali];
+  if (cappotto < 0) punti.forEach((x, i) => (n[i] += x));
+  else if (scelta === 'sottrai' && n[cappotto] >= 21) n[cappotto] -= 21;
+  else n.forEach((_, i) => { if (i !== cappotto) n[i] += 21; });
+  const max = Math.max(...n), min = Math.min(...n);
+  // Oltre i 51 la partita non si ferma: finisce solo quando i 4 punteggi sono tutti diversi (nessun pareggio)
+  const finita = max >= REGOLE.limiteTraversone && new Set(n).size === 4;
+  return { totali: n, finita, perdente: finita ? n.indexOf(max) : null, vincitori: finita ? n.map((x, i) => (x === min ? i : -1)).filter((i) => i >= 0) : [] };
+}
+
+module.exports = { SEMI, FORZA, REGOLE, uguali, creaMazzo, mescola, nuovaMano, dichiara, scadenzaScelta, scambia, chiama, carteChiamabili, squadra, carteGiocabili, gioca, risultatoTresette, punteggioTresette, puntiTraversone, applicaTraversone };
+
+return module.exports;})();
+
+const $=(id)=>document.getElementById(id);
+const RN={1:"Asso",2:"Due",3:"Tre",4:"Quattro",5:"Cinque",6:"Sei",7:"Sette",8:"Fante",9:"Cavallo",10:"Re"};
+const nomeCarta=(c)=>RN[c.n]+" di "+c.s;
+const POSTI=[["Mazziere","dà le carte"],["A destra del mazziere","gioca per primo"],["Di fronte al mazziere",""],["A sinistra del mazziere",""]];
+let ws=null,S=null,st=null,IO=-1,NOME=[],mostra=null,scad=0,sc={},cod=null,nome="",gSel="tresette",tSel=10,pid=null;
+const qs=new URLSearchParams(location.search),codInvito=(qs.get("t")||"").toUpperCase().trim();
+try{pid=localStorage.getItem("t_pid");nome=localStorage.getItem("t_nome")||"";cod=codInvito||localStorage.getItem("t_cod")||null;}catch(e){cod=codInvito||null;}
+if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("t_pid",pid);}catch(e){}}
+function salva(){try{localStorage.setItem("t_nome",nome);if(cod)localStorage.setItem("t_cod",cod);else localStorage.removeItem("t_cod");}catch(e){}}
+function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!==undefined)d.innerHTML=html;return d;}
+function cardEl(c,cls){const d=el("div","card "+(cls||""),'<img src="'+IMG[c.s][c.n-1]+'" alt="'+nomeCarta(c)+'" draggable="false">');d.title=nomeCarta(c);return d;}
+function miniEl(c,sel){const w=el("div","mc");w.append(cardEl(c,"mini"+(sel?" sel":"")),el("span","",(c.n===1||c.n>7?RN[c.n]:c.n)+" "+c.s));return w;}
+const lista=(a)=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
+const pt=(s)=>s>0?"+"+s:s<0?"−"+(-s):"0";
+const attore=()=>st.fase==="chiamata"?st.chiamante:st.fase==="scambio"?st.solista:st.turno;
+const vis=(p)=>(p-(IO<0?0:IO)+4)%4;
+const resto=()=>Math.ceil(Math.max(0,scad-Date.now())/1000);
+function mostraSchermata(id){["home","lobby","gioco"].forEach((x)=>{$(x).style.display=x===id?(x==="gioco"?"block":"flex"):"none";});}
+
+// --- collegamento al server ---
+function invia(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
+function connetti(){
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host);
+  ws.onopen=()=>{$("conn").style.display="none";if(cod&&nome)invia({t:"entra",codice:cod,pid:pid,nome:nome});};
+  ws.onmessage=(e)=>{const m=JSON.parse(e.data);
+    if(m.t==="stato")ricevi(m);
+    else if(m.t==="errore"){$("errore").textContent=m.msg;if(m.fatale)tornaHome("");}
+    else if(m.t==="chiuso")tornaHome("Il tavolo è stato chiuso.");};
+  ws.onclose=()=>{$("conn").style.display="block";setTimeout(connetti,2000);};
+}
+function tornaHome(msg){cod=null;S=null;st=null;mostra=null;salva();try{history.replaceState(null,"","/");}catch(e){}$("fine").style.display="none";mostraSchermata("home");aggHome();$("errore").textContent=msg;}
+function ricevi(m){
+  S=m;IO=m.io;cod=m.codice;salva();try{history.replaceState(null,"","/?t="+cod);}catch(e){}$("errore").textContent="";
+  NOME=m.posti.map((x,i)=>i===IO?"Tu":(x?x.nome:"?"));
+  if(m.fase==="posti"){st=null;mostra=null;$("fine").style.display="none";mostraSchermata("lobby");renderLobby();return;}
+  const prima=st;st=m.st;scad=Date.now()+m.resto;
+  if(prima&&st.numPresa>prima.numPresa&&st.ultimaPresa){mostra=st.ultimaPresa;setTimeout(()=>{mostra=null;aggiorna();},2200);}
+  else if(!prima||st.numPresa<prima.numPresa)mostra=null;
+  mostraSchermata("gioco");aggiorna();
+}
+function aggiorna(){if(!st)return;render();if(S.fase==="fineMano"&&!mostra)fineMano();else if(S.fase!=="fineMano")$("fine").style.display="none";}
+
+// --- schermata iniziale ---
+function aggHome(){
+  $("nome").value=nome;
+  $("invito").style.display=codInvito&&cod===codInvito?"block":"none";$("cod").textContent=codInvito;
+  $("scelte").style.display=codInvito&&cod===codInvito?"none":"block";$("creaBox").style.display="none";$("codBox").style.display="none";
+  $("ts").textContent=tSel+" secondi";$("meno").disabled=tSel<=5;$("piu").disabled=tSel>=60;
+}
+function leggiNome(){nome=$("nome").value.trim();if(!nome){$("errore").textContent="Scrivi il tuo nome per continuare.";return false;}return true;}
+$("entra").onclick=()=>{if(!leggiNome())return;cod=codInvito;salva();invia({t:"entra",codice:cod,pid:pid,nome:nome});};
+$("mCrea").onclick=()=>{$("creaBox").style.display="block";$("codBox").style.display="none";};
+$("mCodice").onclick=()=>{$("codBox").style.display="block";$("creaBox").style.display="none";};
+$("entraCod").onclick=()=>{if(!leggiNome())return;cod=$("codIn").value.toUpperCase().trim();salva();invia({t:"entra",codice:cod,pid:pid,nome:nome});};
+$("gT").onclick=()=>{gSel="tresette";$("gT").className="btn sel2";$("gR").className="btn alt";};
+$("gR").onclick=()=>{gSel="traversone";$("gR").className="btn sel2";$("gT").className="btn alt";};
+$("meno").onclick=()=>{tSel=Math.max(5,tSel-5);aggHome2();};$("piu").onclick=()=>{tSel=Math.min(60,tSel+5);aggHome2();};
+function aggHome2(){$("ts").textContent=tSel+" secondi";$("meno").disabled=tSel<=5;$("piu").disabled=tSel>=60;}
+$("crea").onclick=()=>{if(!leggiNome())return;salva();invia({t:"crea",pid:pid,nome:nome,gioco:gSel,timer:tSel});};
+
+// --- sala d'attesa e scelta del posto ---
+function renderLobby(){
+  const link=location.origin+"/?t="+S.codice;$("lc").textContent=S.codice;$("lk").value=link;
+  $("lnfo").textContent=(S.gioco==="tresette"?"Tresette a coppie":"Traversone")+" · tempo per scegliere: "+S.timer+" secondi";
+  const g=$("pg");g.innerHTML="";const pos=[[3,2],[2,3],[1,2],[2,1]];
+  for(let p=0;p<4;p++){
+    const c=el("div","cella"),x=S.posti[p],mio=p===S.io;c.style.gridRow=pos[p][0];c.style.gridColumn=pos[p][1];
+    const b=el("button","btn"+(x&&!mio?" alt":""),POSTI[p][0]+(POSTI[p][1]?" ("+POSTI[p][1]+")":"")+"<br><b>"+(x?(mio?"Tu: ":"")+x.nome+(x.bot?" (auto)":""):"Libero")+"</b>");
+    b.onclick=()=>{if(!x)invia({t:"posto",p:p});else if(mio)invia({t:"libera"});};c.appendChild(b);
+    if(S.creatore&&!x){const a=el("button","pic","+ giocatore automatico");a.onclick=()=>invia({t:"bot",p:p});c.appendChild(a);}
+    if(S.creatore&&x&&x.bot){const a=el("button","pic","togli");a.onclick=()=>invia({t:"togliBot",p:p});c.appendChild(a);}
+    g.appendChild(c);
+  }
+  g.appendChild(el("div","tv","Tavolo"));
+  $("pres").textContent="Presenti: "+S.presenti.join(", ");
+  const pronto=S.io>=0&&S.posti.every(Boolean);$("via").disabled=!pronto;
+  $("viaH").textContent=pronto?"":(S.io<0?"Prima siediti a un posto.":"Servono 4 giocatori: aspetta gli amici o aggiungi un giocatore automatico.");
+  const a=$("adm");a.innerHTML="";
+  if(S.creatore){
+    [["tresette","Tresette"],["traversone","Traversone"]].forEach(([k,t])=>{const b=el("button","btn "+(S.gioco===k?"sel2":"alt"),t);b.style.minWidth="0";b.onclick=()=>invia({t:"gioco",gioco:k});a.appendChild(b);});
+    const c=el("button","btn alt","Chiudi il tavolo");c.style.minWidth="0";c.onclick=()=>{if(confirm("Vuoi chiudere il tavolo per tutti?"))invia({t:"chiudi"});};a.appendChild(c);
+  }else{const c=el("button","btn alt","Esci dal tavolo");c.style.minWidth="0";c.onclick=()=>invia({t:"esci"});a.appendChild(c);}
+}
+$("via").onclick=()=>invia({t:"inizia"});
+$("copia").onclick=()=>{const l=$("lk").value;const ok=()=>{$("msg").textContent="Link copiato! Ora incollalo in un messaggio.";};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(ok,()=>{$("lk").select();document.execCommand("copy");ok();});else{$("lk").select();document.execCommand("copy");ok();}};
+$("wa").onclick=()=>{window.open("https://wa.me/?text="+encodeURIComponent("Vieni a giocare a tresette con me! Tocca il link per entrare nel tavolo: "+$("lk").value),"_blank");};
+$("ml").onclick=()=>{location.href="mailto:?subject="+encodeURIComponent("Giochiamo a tresette")+"&body="+encodeURIComponent("Ciao! Ti aspetto al tavolo di tresette.\n\nTocca questo link per entrare:\n"+$("lk").value+"\n\nCodice del tavolo: "+S.codice);};
+
+// --- tavolo di gioco ---
+function modo(){
+  if(S.gioco==="traversone")return "Traversone: tutti contro tutti, perde chi fa più punti";
+  if(st.modalita==="chiamata")return NOME[st.chiamante]+" ha chiamato il "+nomeCarta(st.cartaChiamata);
+  if(st.modalita)return NOME[st.solista]+" gioca "+(st.modalita==="sola"?"la Sola":"la Solissima")+" contro tutti";
+  return "";
+}
+function info(){
+  const a=attore(),f=st.fase,io=a===IO;
+  if(IO<0&&f!=="fine")return "Stai guardando la partita";
+  if(f==="scelta")return st.dichiarazioni[IO]===undefined?"Tocca a te: come vuoi giocare? Hai ancora "+resto()+" secondi":"Hai scelto. Aspetto gli altri… ancora "+resto()+" secondi";
+  if(f==="chiamata")return (st.scaduto?"Tempo scaduto: si gioca a chiamata. ":"")+(io?"Scegli la carta del tuo compagno":NOME[a]+" sta chiamando il compagno…");
+  if(f==="scambio")return io?"Puoi scambiare una carta con un avversario":NOME[a]+" sta decidendo lo scambio…";
+  if(mostra)return NOME[mostra.vincitore]+(mostra.vincitore===IO?" prendi":" prende")+" la mano";
+  return modo()+" — "+(io?"tocca a te":"tocca a "+NOME[a]);
+}
+function render(){
+  $("info").textContent=st.fase==="fine"?"Mano finita":info();
+  const giu=mostra?mostra.carte:st.presa;
+  for(let p=0;p<4;p++){
+    const k=$("k"+vis(p)),pc=giu.find((x)=>x.giocatore===p);
+    k.querySelector(".nm").textContent=NOME[p]+(p===IO?"":" · "+st.mani[p].length+" carte")+(p===st.mazziere?" · mazziere":"")+(st.fase==="scelta"&&st.dichiarazioni[p]!==undefined?" · ha scelto ✓":"");
+    k.querySelector(".rec").textContent="Punteggio: "+pt(S.puntiSeat[p]);
+    k.classList.toggle("turn",st.fase!=="fine"&&st.fase!=="scelta"&&!mostra&&attore()===p);
+    k.classList.toggle("win",!!mostra&&mostra.vincitore===p);
+    const cs=k.querySelector(".cs");cs.innerHTML="";cs.classList.toggle("has",!!pc);
+    if(pc)cs.appendChild(cardEl(pc.carta));
+  }
+  const mano=IO>=0?[...st.mani[IO]].sort((a,b)=>M.SEMI.indexOf(a.s)-M.SEMI.indexOf(b.s)||M.FORZA[b.n]-M.FORZA[a.n]):[];
+  const h=$("mano");h.innerHTML="";
+  const mioGioco=IO>=0&&st.fase==="gioco"&&st.turno===IO&&!mostra;
+  const leg=mioGioco?M.carteGiocabili(st,IO):[];
+  mano.forEach((cd)=>{
+    let cls="",fn=null;
+    if(mioGioco){const l=leg.some((x)=>M.uguali(x,cd));cls=l?"ok":"no";if(l)fn=()=>invia({t:"gioca",carta:cd});}
+    else if(st.fase==="scambio"&&st.solista===IO){cls=sc.mia&&M.uguali(sc.mia,cd)?"sel ok":"ok";fn=()=>{sc.mia=cd;render();};}
+    const d=cardEl(cd,cls);if(fn)d.onclick=fn;h.appendChild(d);
+  });
+  azioni();
+}
+function azioni(){
+  const z=$("az");z.innerHTML="";
+  if(mostra||st.fase==="fine"||IO<0)return;
+  if(st.fase==="scelta"&&st.dichiarazioni[IO]!==undefined){z.appendChild(el("div","","Hai scelto. Aspettiamo gli altri giocatori…"));return;}
+  if(st.fase!=="scelta"&&attore()!==IO)return;
+  if(st.fase==="scelta"){
+    [["chiamata","A chiamata","Chiami un compagno con un tre"],["sola","Sola","Giochi da solo e puoi scambiare una carta"],["solissima","Solissima","Giochi da solo e inizi tu"]].forEach(([k,t,d])=>{
+      const o=el("div","opz");const b=el("button","btn",t);b.onclick=()=>{invia({t:"dichiara",scelta:k});st.dichiarazioni[IO]=k;render();};o.append(b,el("span","",d));z.appendChild(o);});
+  }else if(st.fase==="chiamata"){
+    z.appendChild(el("div","","Tocca la carta da chiamare:"));
+    M.carteChiamabili(st).forEach((cd)=>{const d=miniEl(cd);d.onclick=()=>invia({t:"chiama",carta:cd});z.appendChild(d);});
+  }else if(st.fase==="scambio"){
+    const g=el("div");g.id="grid";
+    g.appendChild(el("div","","1) Tocca in basso la tua carta da dare. 2) Qui sotto scegli la carta che vuoi prendere:"));
+    M.creaMazzo().filter((x)=>!st.mani[IO].some((y)=>M.uguali(x,y))).forEach((cd)=>{
+      const d=miniEl(cd,sc.voglio&&M.uguali(sc.voglio,cd));d.onclick=()=>{sc.voglio=cd;render();};g.appendChild(d);});
+    const b=el("button","btn","Scambia");b.disabled=!(sc.mia&&sc.voglio);
+    b.onclick=()=>{invia({t:"scambia",voglio:sc.voglio,mia:sc.mia});sc={};};
+    const n=el("button","btn alt","Non scambio");n.onclick=()=>{invia({t:"scambia",voglio:null,mia:null});sc={};};
+    z.append(g,b,n);
+  }
+}
+setInterval(()=>{
+  if(!st||st.fase!=="scelta"){$("tm").style.display="none";return;}
+  $("tm").style.display="block";$("tm").firstChild.style.width=(100*Math.max(0,scad-Date.now())/(S.timer*1000))+"%";$("info").textContent=info();
+},250);
+function fineMano(){
+  const r=st.risultato,f=S.fineMano,box=$("fbox");let h="",fin=true;
+  if(S.gioco==="tresette"){
+    const w=r.vincitrice,vinc=[0,1,2,3].filter((p)=>M.squadra(st,p)===w);
+    h="<h2>"+(IO<0?"Mano finita":vinc.includes(IO)?"Hai vinto!":"Hai perso")+"</h2><div>"+(vinc.length>1?"Vincono ":"Vince ")+lista(vinc.map((p)=>NOME[p]))+"<br>con "+r.figure[w]+" figure contro "+r.figure[1-w]+".</div>";
+    if(r.cappotto>=0&&st.modalita==="chiamata")h+="<div><b>Cappotto!</b></div>";
+    h+="<div>Punti assegnati:<br>"+f.delta.map((x,i)=>NOME[i]+" "+pt(x)).join(" · ")+"</div>";
+  }else{
+    fin=f.finePartita;
+    h="<h2>Mano finita</h2><div>Punti presi in questa mano:<br>"+f.punti.map((x,i)=>NOME[i]+" "+x).join(" · ")+(f.cappotto>=0?"<br><b>Cappotto di "+NOME[f.cappotto]+"!</b>":"")+"</div><div>Totale:<br>"+f.tot.map((x,i)=>NOME[i]+" "+x).join(" · ")+"</div>";
+    if(fin)h+="<div><b>Partita finita: perde "+NOME[f.perdente]+"</b><br>Vince "+lista(f.vincitori.map((i)=>NOME[i]))+"<br>Classifica: "+[0,1,2,3].sort((x,y)=>f.tot[x]-f.tot[y]).map((i)=>NOME[i]+" "+f.tot[i]).join(" · ")+"</div>";
+    else if(Math.max(...f.tot)>=51)h+="<div>Qualcuno ha superato 51, ma ci sono punteggi uguali: si continua finché i quattro punteggi sono tutti diversi.</div>";
+  }
+  h+="<div><b>Classifica</b><table style=\"margin:6px auto;border-collapse:collapse;font-size:20px\">"+S.classifica.map((e,i)=>"<tr><td style=\"padding:2px 10px;text-align:right\">"+(i+1)+"°</td><td style=\"text-align:left;padding:2px 14px 2px 0\">"+e.nome+"</td><td><b>"+pt(e.score)+"</b></td></tr>").join("")+"</table></div>";
+  box.innerHTML=h;
+  if(IO>=0){const b=el("button","btn",fin?"Nuova partita":"Prossima mano");b.onclick=()=>invia({t:"prossima"});box.appendChild(b);}
+  const c=el("button","btn alt",S.creatore?"Chiudi il tavolo":"Esci dal tavolo");
+  c.onclick=()=>{if(S.creatore){if(confirm("Vuoi chiudere il tavolo per tutti?"))invia({t:"chiudi"});}else invia({t:"esci"});};box.appendChild(c);
+  $("fine").style.display="flex";
+}
+aggHome();mostraSchermata("home");connetti();
+</script></body></html>

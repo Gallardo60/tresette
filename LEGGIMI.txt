@@ -1,0 +1,9 @@
+TRESETTE ONLINE - tresette e traversone con le carte napoletane
+
+Cartella da caricare su GitHub e pubblicare su Render.
+  - server.js        il "cervello" online (tavoli, posti, timer)
+  - motore.js        le regole del gioco
+  - package.json     dice a Render come avviare il gioco
+  - public/          le pagine che vedono i giocatori (index.html e le carte)
+
+Comando di avvio: npm start     Comando di installazione: npm install
